@@ -1,0 +1,681 @@
+{
+  "generated": "2026-12-03",
+  "trace": {
+    "seed_code_counts": {
+      "ENG": 1,
+      "SAL": 1,
+      "HR": 1
+    },
+    "after_first_update_work_counts": {
+      "HR": 1,
+      "SAL": 2
+    },
+    "after_first_update_pending_keys": [
+      [
+        "unique",
+        "dept_code_uq",
+        [
+          "ENG"
+        ]
+      ],
+      [
+        "unique",
+        "dept_code_uq",
+        [
+          "SAL"
+        ]
+      ]
+    ],
+    "after_second_update_codes": [
+      "ENG",
+      "HR",
+      "SAL"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "S1_swap_unique",
+      "description": "Swap departments code ENG<->SAL; the first update temporarily duplicates SAL, which only a deferred commit check can permit.",
+      "full_verdicts": {
+        "T": "COMMIT"
+      },
+      "pending_verdicts": {
+        "T": "COMMIT"
+      },
+      "full_norm": {
+        "T": "COMMIT"
+      },
+      "pending_norm": {
+        "T": "COMMIT"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 14,
+        "unique_entries_scanned": 6,
+        "fk_child_rows_scanned": 3,
+        "point_probes": 3,
+        "bucket_entries_read": 0,
+        "version_checks": 2
+      },
+      "pending_cost": {
+        "units": 6,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 2,
+        "bucket_entries_read": 2,
+        "version_checks": 2
+      },
+      "speedup_units": 2.33,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S2_savepoint_cancel",
+      "description": "Insert/update/delete chain nets to zero; nested savepoints; ROLLBACK TO inner discards a colliding code update and its pending descriptors; releases keep the surviving changes.",
+      "full_verdicts": {
+        "T": "COMMIT"
+      },
+      "pending_verdicts": {
+        "T": "COMMIT"
+      },
+      "full_norm": {
+        "T": "COMMIT"
+      },
+      "pending_norm": {
+        "T": "COMMIT"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 18,
+        "unique_entries_scanned": 8,
+        "fk_child_rows_scanned": 4,
+        "point_probes": 4,
+        "bucket_entries_read": 0,
+        "version_checks": 2
+      },
+      "pending_cost": {
+        "units": 12,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 8,
+        "bucket_entries_read": 2,
+        "version_checks": 2
+      },
+      "speedup_units": 1.5,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S3_fk_supplement_delete",
+      "description": "Insert a child pointing at a missing department, then supplement the parent; add+delete a reference (cancellation); delete the supplemented parent and repair the child before commit so the final state is valid.",
+      "full_verdicts": {
+        "T": "COMMIT"
+      },
+      "pending_verdicts": {
+        "T": "COMMIT"
+      },
+      "full_norm": {
+        "T": "COMMIT"
+      },
+      "pending_norm": {
+        "T": "COMMIT"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 16,
+        "unique_entries_scanned": 7,
+        "fk_child_rows_scanned": 4,
+        "point_probes": 4,
+        "bucket_entries_read": 0,
+        "version_checks": 1
+      },
+      "pending_cost": {
+        "units": 9,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 7,
+        "bucket_entries_read": 1,
+        "version_checks": 1
+      },
+      "speedup_units": 1.78,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S4_unique_violation",
+      "description": "Insert a department whose code already exists; deferred unique check at commit must abort.",
+      "full_verdicts": {
+        "T": "ABORT unique:dept_code_uq"
+      },
+      "pending_verdicts": {
+        "T": "ABORT unique:dept_code_uq"
+      },
+      "full_norm": {
+        "T": "ABORT unique:dept_code_uq=('ENG',)"
+      },
+      "pending_norm": {
+        "T": "ABORT unique:dept_code_uq=('ENG',)"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 14,
+        "unique_entries_scanned": 7,
+        "fk_child_rows_scanned": 3,
+        "point_probes": 3,
+        "bucket_entries_read": 0,
+        "version_checks": 1
+      },
+      "pending_cost": {
+        "units": 4,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 1,
+        "bucket_entries_read": 2,
+        "version_checks": 1
+      },
+      "speedup_units": 3.5,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S5_fk_orphan",
+      "description": "Insert an employee referencing a nonexistent department; deferred FK check at commit must abort.",
+      "full_verdicts": {
+        "T": "ABORT fk_missing_parent:emp_dept_fk"
+      },
+      "pending_verdicts": {
+        "T": "ABORT fk_missing_parent:emp_dept_fk"
+      },
+      "full_norm": {
+        "T": "ABORT fk:emp_dept_fk=(999,)"
+      },
+      "pending_norm": {
+        "T": "ABORT fk:emp_dept_fk=(999,)"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 16,
+        "unique_entries_scanned": 7,
+        "fk_child_rows_scanned": 4,
+        "point_probes": 4,
+        "bucket_entries_read": 0,
+        "version_checks": 1
+      },
+      "pending_cost": {
+        "units": 5,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 3,
+        "bucket_entries_read": 1,
+        "version_checks": 1
+      },
+      "speedup_units": 3.2,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S6_rollback_dup_caught",
+      "description": "Swap's first leg survives the savepoint while the second leg is rolled back, leaving d1=d2=SAL; the commit check must flag the true final duplicate (rollback does not erase reality).",
+      "full_verdicts": {
+        "T": "ABORT unique:dept_code_uq"
+      },
+      "pending_verdicts": {
+        "T": "ABORT unique:dept_code_uq"
+      },
+      "full_norm": {
+        "T": "ABORT unique:dept_code_uq=('SAL',)"
+      },
+      "pending_norm": {
+        "T": "ABORT unique:dept_code_uq=('SAL',)"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 13,
+        "unique_entries_scanned": 6,
+        "fk_child_rows_scanned": 3,
+        "point_probes": 3,
+        "bucket_entries_read": 0,
+        "version_checks": 1
+      },
+      "pending_cost": {
+        "units": 5,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 2,
+        "bucket_entries_read": 2,
+        "version_checks": 1
+      },
+      "speedup_units": 2.6,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S7_naive_delta_trap",
+      "description": "After ROLLBACK TO sp the real final state is valid (d1=TMP, d2=SAL). A delta ledger that was not restored still counts the revoked d2->TMP increment and projects TMP count=2.",
+      "full_verdicts": {
+        "T": "COMMIT"
+      },
+      "pending_verdicts": {
+        "T": "COMMIT"
+      },
+      "full_norm": {
+        "T": "COMMIT"
+      },
+      "pending_norm": {
+        "T": "COMMIT"
+      },
+      "naive_verdicts": {
+        "T": "ABORT unique:dept_code_uq"
+      },
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 13,
+        "unique_entries_scanned": 6,
+        "fk_child_rows_scanned": 3,
+        "point_probes": 3,
+        "bucket_entries_read": 0,
+        "version_checks": 1
+      },
+      "pending_cost": {
+        "units": 4,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 2,
+        "bucket_entries_read": 1,
+        "version_checks": 1
+      },
+      "speedup_units": 3.25,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": [],
+      "naive_cost": {
+        "units": 4,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 3,
+        "bucket_entries_read": 0,
+        "version_checks": 1
+      }
+    },
+    {
+      "name": "S8_race_unique_A_first",
+      "description": "Two transactions insert different department pks with the same unique code SHARED; the second committer loses the deferred uniqueness check (commit conflict on constraint).",
+      "full_verdicts": {
+        "A": "COMMIT",
+        "B": "ABORT unique:dept_code_uq"
+      },
+      "pending_verdicts": {
+        "A": "COMMIT",
+        "B": "ABORT unique:dept_code_uq"
+      },
+      "full_norm": {
+        "A": "COMMIT",
+        "B": "ABORT unique:dept_code_uq=('SHARED',)"
+      },
+      "pending_norm": {
+        "A": "COMMIT",
+        "B": "ABORT unique:dept_code_uq=('SHARED',)"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 29,
+        "unique_entries_scanned": 15,
+        "fk_child_rows_scanned": 6,
+        "point_probes": 6,
+        "bucket_entries_read": 0,
+        "version_checks": 2
+      },
+      "pending_cost": {
+        "units": 7,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 2,
+        "bucket_entries_read": 3,
+        "version_checks": 2
+      },
+      "speedup_units": 4.14,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S8_race_unique_B_first",
+      "description": "Two transactions insert different department pks with the same unique code SHARED; the second committer loses the deferred uniqueness check (commit conflict on constraint).",
+      "full_verdicts": {
+        "B": "COMMIT",
+        "A": "ABORT unique:dept_code_uq"
+      },
+      "pending_verdicts": {
+        "B": "COMMIT",
+        "A": "ABORT unique:dept_code_uq"
+      },
+      "full_norm": {
+        "B": "COMMIT",
+        "A": "ABORT unique:dept_code_uq=('SHARED',)"
+      },
+      "pending_norm": {
+        "B": "COMMIT",
+        "A": "ABORT unique:dept_code_uq=('SHARED',)"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 29,
+        "unique_entries_scanned": 15,
+        "fk_child_rows_scanned": 6,
+        "point_probes": 6,
+        "bucket_entries_read": 0,
+        "version_checks": 2
+      },
+      "pending_cost": {
+        "units": 7,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 2,
+        "bucket_entries_read": 3,
+        "version_checks": 2
+      },
+      "speedup_units": 4.14,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S10_lost_update",
+      "description": "Both transactions update department 1; first commit wins, the second gets a version CommitConflict before constraint checking.",
+      "full_verdicts": {
+        "A": "COMMIT",
+        "B": "ABORT commit_conflict(departments#1)"
+      },
+      "pending_verdicts": {
+        "A": "COMMIT",
+        "B": "ABORT commit_conflict(departments#1)"
+      },
+      "full_norm": {
+        "A": "COMMIT",
+        "B": "ABORT commit_conflict(departments#1)"
+      },
+      "pending_norm": {
+        "A": "COMMIT",
+        "B": "ABORT commit_conflict(departments#1)"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 14,
+        "unique_entries_scanned": 6,
+        "fk_child_rows_scanned": 3,
+        "point_probes": 3,
+        "bucket_entries_read": 0,
+        "version_checks": 2
+      },
+      "pending_cost": {
+        "units": 4,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 1,
+        "bucket_entries_read": 1,
+        "version_checks": 2
+      },
+      "speedup_units": 3.5,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S11_fk_delete_race_child_first",
+      "description": "A deletes employee 201 (the only child of department 2); B deletes department 2. Commit order decides whether B's deferred incoming-FK check sees the child.",
+      "full_verdicts": {
+        "A": "COMMIT",
+        "B": "COMMIT"
+      },
+      "pending_verdicts": {
+        "A": "COMMIT",
+        "B": "COMMIT"
+      },
+      "full_norm": {
+        "A": "COMMIT",
+        "B": "COMMIT"
+      },
+      "pending_norm": {
+        "A": "COMMIT",
+        "B": "COMMIT"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 19,
+        "unique_entries_scanned": 9,
+        "fk_child_rows_scanned": 4,
+        "point_probes": 4,
+        "bucket_entries_read": 0,
+        "version_checks": 2
+      },
+      "pending_cost": {
+        "units": 6,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 4,
+        "bucket_entries_read": 0,
+        "version_checks": 2
+      },
+      "speedup_units": 3.17,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S11_fk_delete_race_parent_first",
+      "description": "A deletes employee 201 (the only child of department 2); B deletes department 2. Commit order decides whether B's deferred incoming-FK check sees the child.",
+      "full_verdicts": {
+        "B": "ABORT fk_missing_parent:emp_dept_fk",
+        "A": "COMMIT"
+      },
+      "pending_verdicts": {
+        "B": "ABORT fk_referenced:emp_dept_fk",
+        "A": "COMMIT"
+      },
+      "full_norm": {
+        "B": "ABORT fk:emp_dept_fk=(2,)",
+        "A": "COMMIT"
+      },
+      "pending_norm": {
+        "B": "ABORT fk:emp_dept_fk=(2,)",
+        "A": "COMMIT"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 22,
+        "unique_entries_scanned": 10,
+        "fk_child_rows_scanned": 5,
+        "point_probes": 5,
+        "bucket_entries_read": 0,
+        "version_checks": 2
+      },
+      "pending_cost": {
+        "units": 7,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 4,
+        "bucket_entries_read": 1,
+        "version_checks": 2
+      },
+      "speedup_units": 3.14,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S13_fk_supplement_race_parent_first",
+      "description": "A inserts department 9 (parent); B inserts employee 909 referencing dept 9. Whoever commits second validates against the merged committed state.",
+      "full_verdicts": {
+        "A": "COMMIT",
+        "B": "COMMIT"
+      },
+      "pending_verdicts": {
+        "A": "COMMIT",
+        "B": "COMMIT"
+      },
+      "full_norm": {
+        "A": "COMMIT",
+        "B": "COMMIT"
+      },
+      "pending_norm": {
+        "A": "COMMIT",
+        "B": "COMMIT"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 31,
+        "unique_entries_scanned": 15,
+        "fk_child_rows_scanned": 7,
+        "point_probes": 7,
+        "bucket_entries_read": 0,
+        "version_checks": 2
+      },
+      "pending_cost": {
+        "units": 8,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 4,
+        "bucket_entries_read": 2,
+        "version_checks": 2
+      },
+      "speedup_units": 3.88,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    },
+    {
+      "name": "S13_fk_supplement_race_child_first",
+      "description": "A inserts department 9 (parent); B inserts employee 909 referencing dept 9. Whoever commits second validates against the merged committed state.",
+      "full_verdicts": {
+        "B": "ABORT fk_missing_parent:emp_dept_fk",
+        "A": "COMMIT"
+      },
+      "pending_verdicts": {
+        "B": "ABORT fk_missing_parent:emp_dept_fk",
+        "A": "COMMIT"
+      },
+      "full_norm": {
+        "B": "ABORT fk:emp_dept_fk=(9,)",
+        "A": "COMMIT"
+      },
+      "pending_norm": {
+        "B": "ABORT fk:emp_dept_fk=(9,)",
+        "A": "COMMIT"
+      },
+      "naive_verdicts": null,
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "full_cost": {
+        "units": 30,
+        "unique_entries_scanned": 14,
+        "fk_child_rows_scanned": 7,
+        "point_probes": 7,
+        "bucket_entries_read": 0,
+        "version_checks": 2
+      },
+      "pending_cost": {
+        "units": 8,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 4,
+        "bucket_entries_read": 2,
+        "version_checks": 2
+      },
+      "speedup_units": 3.75,
+      "protocol_errors_full": [],
+      "protocol_errors_pending": []
+    }
+  ],
+  "scaling": [
+    {
+      "n_departments": 100,
+      "n_employees": 100,
+      "full": {
+        "units": 406,
+        "unique_entries_scanned": 201,
+        "fk_child_rows_scanned": 100,
+        "point_probes": 100,
+        "bucket_entries_read": 0,
+        "version_checks": 5
+      },
+      "pending": {
+        "units": 18,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 9,
+        "bucket_entries_read": 4,
+        "version_checks": 5
+      },
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "speedup_units": 22.56,
+      "pending_distinct_keys": 9
+    },
+    {
+      "n_departments": 1000,
+      "n_employees": 1000,
+      "full": {
+        "units": 4006,
+        "unique_entries_scanned": 2001,
+        "fk_child_rows_scanned": 1000,
+        "point_probes": 1000,
+        "bucket_entries_read": 0,
+        "version_checks": 5
+      },
+      "pending": {
+        "units": 18,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 9,
+        "bucket_entries_read": 4,
+        "version_checks": 5
+      },
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "speedup_units": 222.56,
+      "pending_distinct_keys": 9
+    },
+    {
+      "n_departments": 10000,
+      "n_employees": 10000,
+      "full": {
+        "units": 40006,
+        "unique_entries_scanned": 20001,
+        "fk_child_rows_scanned": 10000,
+        "point_probes": 10000,
+        "bucket_entries_read": 0,
+        "version_checks": 5
+      },
+      "pending": {
+        "units": 18,
+        "unique_entries_scanned": 0,
+        "fk_child_rows_scanned": 0,
+        "point_probes": 9,
+        "bucket_entries_read": 4,
+        "version_checks": 5
+      },
+      "equivalent": true,
+      "equivalence_note": "identical verdicts and final state",
+      "speedup_units": 2222.56,
+      "pending_distinct_keys": 9
+    }
+  ]
+}
